@@ -19,16 +19,20 @@ class FileType(ABC):
 
 class TextFile(FileType):
     def __init__(self, lines, chars, encoding):
-        self.lines = lines        # количество строк
-        self.chars = chars        # количество символов
-        self.encoding = encoding  # кодировка
+        self.lines = lines
+        self.chars = chars
+        self.encoding = encoding
 
     def open_action(self):
         return 'Открыть в текстовом редакторе'
 
     def size_bytes(self):
-        bytes_per_char = {'ascii': 1, 'utf-8': 2, 'utf-16': 2}
-        return self.chars * bytes_per_char[self.encoding]
+        if self.encoding == 'ascii':
+            return self.chars * 1
+        elif self.encoding == 'utf-8':
+            return self.chars * 2
+        else:
+            return self.chars * 2
 
     def preview(self):
         return (f'Текст: {self.lines} строк, {self.chars} символов, '
@@ -37,10 +41,10 @@ class TextFile(FileType):
 
 class ImageFile(FileType):
     def __init__(self, width, height, image_format, color_depth):
-        self.width = width                # ширина, пикселей
-        self.height = height              # высота, пикселей
-        self.image_format = image_format  # формат
-        self.color_depth = color_depth    # цветовая глубина, бит
+        self.width = width
+        self.height = height
+        self.image_format = image_format
+        self.color_depth = color_depth
 
     def open_action(self):
         return 'Открыть в просмотрщике изображений'
@@ -55,9 +59,9 @@ class ImageFile(FileType):
 
 class AudioFile(FileType):
     def __init__(self, duration, bitrate, channels):
-        self.duration = duration  # длительность, сек
-        self.bitrate = bitrate    # битрейт, кбит/с
-        self.channels = channels  # моно/стерео
+        self.duration = duration
+        self.bitrate = bitrate
+        self.channels = channels
 
     def open_action(self):
         return 'Воспроизвести в аудиоплеере'
@@ -72,16 +76,18 @@ class AudioFile(FileType):
 
 class VideoFile(FileType):
     def __init__(self, duration, resolution, fps, codec):
-        self.duration = duration      # длительность, сек
-        self.resolution = resolution  # разрешение, например '1920x1080'
-        self.fps = fps                # кадров в секунду
-        self.codec = codec            # кодек
+        self.duration = duration
+        self.resolution = resolution
+        self.fps = fps
+        self.codec = codec
 
     def open_action(self):
         return 'Воспроизвести в видеоплеере'
 
     def size_bytes(self):
-        w, h = map(int, self.resolution.split('x'))
+        parts = self.resolution.split('x')
+        w = int(parts[0])
+        h = int(parts[1])
         return int(w * h * self.fps * 0.1 / 8 * self.duration)
 
     def preview(self):

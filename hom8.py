@@ -20,20 +20,27 @@ class Trip(ABC):
 
 class TaxiTrip(Trip):
     def __init__(self, km, price_per_km, taxi_type, rush_hour):
-        self.km = km                    # расстояние, км
+        self.km = km                      # расстояние, км
         self.price_per_km = price_per_km  # цена за км
-        self.taxi_type = taxi_type      # эконом/комфорт/бизнес
-        self.rush_hour = rush_hour      # час пик: True/False
+        self.taxi_type = taxi_type        # эконом/комфорт/бизнес
+        self.rush_hour = rush_hour        # час пик: True/False
 
     def cost(self):
-        koef = {'эконом': 1.0, 'комфорт': 1.3, 'бизнес': 1.8}
-        price = self.km * self.price_per_km * koef[self.taxi_type]
+        if self.taxi_type == 'эконом':
+            price = self.km * self.price_per_km * 1.0
+        elif self.taxi_type == 'комфорт':
+            price = self.km * self.price_per_km * 1.3
+        else:
+            price = self.km * self.price_per_km * 1.8
         if self.rush_hour:
-            price *= 1.25
+            price = price * 1.25
         return price
 
     def duration_hours(self):
-        speed = 40 if self.rush_hour else 60
+        if self.rush_hour:
+            speed = 40
+        else:
+            speed = 60
         return self.km / speed
 
     def co2_emission(self):
@@ -64,9 +71,13 @@ class AirTrip(Trip):
         self.extra_baggage = extra_baggage  # доп. багаж, кг
 
     def cost(self):
-        koef = {'эконом': 1.0, 'бизнес': 2.5, 'первый': 4.0}
-        return self.distance * 8 * koef[self.travel_class] \
-            + self.extra_baggage * 200
+        if self.travel_class == 'эконом':
+            price = self.distance * 8 * 1.0
+        elif self.travel_class == 'бизнес':
+            price = self.distance * 8 * 2.5
+        else:
+            price = self.distance * 8 * 4.0
+        return price + self.extra_baggage * 200
 
     def duration_hours(self):
         return self.distance / 800 + 3  # + время в аэропорту
@@ -82,8 +93,12 @@ class TrainTrip(Trip):
         self.speed = speed              # скорость, км/ч
 
     def cost(self):
-        koef = {'плацкарт': 1.0, 'купе': 1.5, 'СВ': 2.5}
-        return self.distance * 3 * koef[self.wagon_class]
+        if self.wagon_class == 'плацкарт':
+            return self.distance * 3 * 1.0
+        elif self.wagon_class == 'купе':
+            return self.distance * 3 * 1.5
+        else:
+            return self.distance * 3 * 2.5
 
     def duration_hours(self):
         return self.distance / self.speed

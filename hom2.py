@@ -18,9 +18,9 @@ class MedicalWorker(ABC):
 
 class Therapist(MedicalWorker):
     def __init__(self, specialization, appointments_per_day, experience):
-        self.specialization = specialization            # специализация
-        self.appointments_per_day = appointments_per_day  # приёмов в день
-        self.experience = experience                    # стаж, лет
+        self.specialization = specialization
+        self.appointments_per_day = appointments_per_day
+        self.experience = experience
 
     def treat(self, patient):
         return (f'Терапевт ({self.specialization}) провёл приём '
@@ -35,9 +35,9 @@ class Therapist(MedicalWorker):
 
 class Surgeon(MedicalWorker):
     def __init__(self, specialization, operations_per_month, category):
-        self.specialization = specialization            # специализация
-        self.operations_per_month = operations_per_month  # операций в месяц
-        self.category = category                        # первая/высшая
+        self.specialization = specialization
+        self.operations_per_month = operations_per_month
+        self.category = category
 
     def treat(self, patient):
         return (f'Хирург ({self.specialization}, {self.category} категория) '
@@ -52,9 +52,9 @@ class Surgeon(MedicalWorker):
 
 class Nurse(MedicalWorker):
     def __init__(self, department, shift, patients_count):
-        self.department = department          # отделение
-        self.shift = shift                    # дневная/ночная/суточная
-        self.patients_count = patients_count  # количество пациентов
+        self.department = department
+        self.shift = shift
+        self.patients_count = patients_count
 
     def treat(self, patient):
         return (f'Медсестра ({self.department}) сделала процедуры '
@@ -64,15 +64,19 @@ class Nurse(MedicalWorker):
         return 'Выполняет назначения врача: уколы, капельницы, перевязки'
 
     def calculate_workload(self):
-        koef = {'дневная': 1.0, 'ночная': 1.2, 'суточная': 1.5}
-        return self.patients_count * 0.5 * koef[self.shift]
+        if self.shift == 'дневная':
+            return self.patients_count * 0.5 * 1.0
+        elif self.shift == 'ночная':
+            return self.patients_count * 0.5 * 1.2
+        else:
+            return self.patients_count * 0.5 * 1.5
 
 
 class Pharmacist(MedicalWorker):
     def __init__(self, pharmacy, shift, controlled_drugs):
-        self.pharmacy = pharmacy                    # аптека
-        self.shift = shift                          # смена
-        self.controlled_drugs = controlled_drugs    # контролируемые препараты
+        self.pharmacy = pharmacy
+        self.shift = shift
+        self.controlled_drugs = controlled_drugs
 
     def treat(self, patient):
         return (f'Фармацевт ({self.pharmacy}) выдал лекарства '

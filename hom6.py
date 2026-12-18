@@ -18,14 +18,18 @@ class GameCharacter(ABC):
 
 class Warrior(GameCharacter):
     def __init__(self, strength, armor, weapon, hp):
-        self.strength = strength  # сила
-        self.armor = armor        # броня
-        self.weapon = weapon      # тип оружия
-        self.hp = hp              # здоровье
+        self.strength = strength
+        self.armor = armor
+        self.weapon = weapon
+        self.hp = hp
 
     def attack(self):
-        bonus = {'меч': 5, 'топор': 8, 'копьё': 6}
-        return self.strength * 2 + bonus[self.weapon]
+        if self.weapon == 'меч':
+            return self.strength * 2 + 5
+        elif self.weapon == 'топор':
+            return self.strength * 2 + 8
+        else:
+            return self.strength * 2 + 6
 
     def defend(self):
         return self.armor
@@ -39,17 +43,21 @@ class Warrior(GameCharacter):
 
 class Mage(GameCharacter):
     def __init__(self, magic, mana, school, hp):
-        self.magic = magic    # магия
-        self.mana = mana      # мана
-        self.school = school  # огонь/лёд/молния
-        self.hp = hp          # здоровье
+        self.magic = magic
+        self.mana = mana
+        self.school = school
+        self.hp = hp
 
     def attack(self):
         if self.mana >= 10:
             self.mana -= 10
-            bonus = {'огонь': 10, 'лёд': 6, 'молния': 8}
-            return self.magic * 2 + bonus[self.school]
-        return self.magic // 2  # мана закончилась — слабая атака
+            if self.school == 'огонь':
+                return self.magic * 2 + 10
+            elif self.school == 'лёд':
+                return self.magic * 2 + 6
+            else:
+                return self.magic * 2 + 8
+        return self.magic // 2
 
     def defend(self):
         return self.magic // 4
@@ -63,17 +71,21 @@ class Mage(GameCharacter):
 
 class Archer(GameCharacter):
     def __init__(self, accuracy, arrows, bow, hp):
-        self.accuracy = accuracy  # меткость
-        self.arrows = arrows      # запас стрел
-        self.bow = bow            # короткий/длинный/арбалет
-        self.hp = hp              # здоровье
+        self.accuracy = accuracy
+        self.arrows = arrows
+        self.bow = bow
+        self.hp = hp
 
     def attack(self):
         if self.arrows > 0:
             self.arrows -= 1
-            bonus = {'короткий': 5, 'длинный': 10, 'арбалет': 15}
-            return int(self.accuracy * 0.5) + bonus[self.bow]
-        return 3  # стрелы закончились — удар в ближнем бою
+            if self.bow == 'короткий':
+                return int(self.accuracy * 0.5) + 5
+            elif self.bow == 'длинный':
+                return int(self.accuracy * 0.5) + 10
+            else:
+                return int(self.accuracy * 0.5) + 15
+        return 3
 
     def defend(self):
         return 2
@@ -82,16 +94,15 @@ class Archer(GameCharacter):
         self.accuracy += 2
         self.arrows += 10
         self.hp += 8
-        return (f'Лучник повысил уровень: меткость {self.accuracy}, '
-                f'стрел {self.arrows}')
+        return f'Лучник повысил уровень: меткость {self.accuracy}, стрел {self.arrows}'
 
 
 class Healer(GameCharacter):
     def __init__(self, healing, mana, defense, hp):
-        self.healing = healing  # исцеление
-        self.mana = mana        # мана
-        self.defense = defense  # защита
-        self.hp = hp            # здоровье
+        self.healing = healing
+        self.mana = mana
+        self.defense = defense
+        self.hp = hp
 
     def attack(self):
         return self.healing // 2 + 2
@@ -103,24 +114,10 @@ class Healer(GameCharacter):
         self.healing += 3
         self.mana += 15
         self.hp += 12
-        return (f'Целитель повысил уровень: исцеление {self.healing}, '
-                f'мана {self.mana}')
+        return f'Целитель повысил уровень: исцеление {self.healing}, мана {self.mana}'
 
 
-def alive_count(fighters):
-    """Количество живых персонажей."""
-    return sum(1 for f in fighters if f.hp > 0)
-
-
-def next_alive(fighters, i):
-    """Ближайший живой персонаж после позиции i."""
-    j = (i + 1) % len(fighters)
-    while fighters[j].hp <= 0:
-        j = (j + 1) % len(fighters)
-    return fighters[j]
-
-
-# Турнир: каждый персонаж атакует следующего
+# Полиморфный обход и турнир
 fighters = [
     Warrior(15, 8, 'меч', 120),
     Mage(18, 50, 'огонь', 80),
@@ -128,31 +125,34 @@ fighters = [
     Healer(20, 60, 6, 100),
 ]
 
-print('─' * 60)
+print('─' * 50)
 print('Участники турнира:')
 for f in fighters:
-    print(' ', f.describe())
-print('─' * 60)
+    print(f.describe())
+print('─' * 50)
 
-round_no = 0
-while alive_count(fighters) > 1:
-    round_no += 1
-    print(f'Раунд {round_no}')
-    for i, attacker in enumerate(fighters):
-        if attacker.hp <= 0 or alive_count(fighters) == 1:
-            continue
-        defender = next_alive(fighters, i)
-        damage = attacker.attack()
-        real = max(1, damage - defender.defend())
-        defender.hp -= real
-        print(f'  {attacker.__class__.__name__:8s} → '
-              f'{defender.__class__.__name__:8s} | урон: {real:3d} | '
-              f'HP цели: {max(defender.hp, 0)}')
-        if defender.hp <= 0:
-            print(f'  {defender.__class__.__name__} выбывает из турнира')
-    print()
+# Каждый персонаж атакует следующего
+for i in range(len(fighters)):
+    attacker = fighters[i]
+    if i + 1 < len(fighters):
+        defender = fighters[i + 1]
+    else:
+        defender = fighters[0]
 
-winner = next(f for f in fighters if f.hp > 0)
-print('─' * 60)
+    damage = attacker.attack() - defender.defend()
+    if damage < 0:
+        damage = 0
+    defender.hp -= damage
+    print(f'{attacker.__class__.__name__:8s} -> '
+          f'{defender.__class__.__name__:8s} | урон: {damage:2d} | HP цели: {defender.hp}')
+
+print('─' * 50)
+
+winner = max(fighters, key=lambda f: f.hp)
+sorted_f = sorted(fighters, key=lambda f: f.hp)
+
 print(f'Победитель: {winner.describe()}')
 print(winner.level_up())
+print('Отсортировано по HP:')
+for f in sorted_f:
+    print(' ', f.describe())

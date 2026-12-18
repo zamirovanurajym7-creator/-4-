@@ -15,19 +15,23 @@ class EnergySource(ABC):
     def describe(self):
         n = self.__class__.__name__
         return (f'{n:14s} | КПД={self.efficiency():5.1f}% | '
-                f'за год={self.annual_output() / 1000:12,.1f} МВт·ч')
+                f'за год={self.annual_output() / 1000:12.1f} МВт·ч')
 
 
 class SolarPanel(EnergySource):
     def __init__(self, area, efficiency_pct, peak_kw, region):
-        self.area = area                      # площадь, кв.м
-        self.efficiency_pct = efficiency_pct  # КПД, %
-        self.peak_kw = peak_kw                # пиковая мощность, кВт
-        self.region = region                  # экватор/средние широты/север
+        self.area = area
+        self.efficiency_pct = efficiency_pct
+        self.peak_kw = peak_kw
+        self.region = region
 
     def generate(self, hours):
-        koef = {'экватор': 0.25, 'средние широты': 0.18, 'север': 0.12}
-        return self.peak_kw * hours * koef[self.region]
+        if self.region == 'экватор':
+            return self.peak_kw * hours * 0.25
+        elif self.region == 'средние широты':
+            return self.peak_kw * hours * 0.18
+        else:
+            return self.peak_kw * hours * 0.12
 
     def efficiency(self):
         return self.efficiency_pct
@@ -35,15 +39,15 @@ class SolarPanel(EnergySource):
 
 class WindTurbine(EnergySource):
     def __init__(self, wind_speed, rotor_diameter, tower_height):
-        self.wind_speed = wind_speed          # скорость ветра, м/с
-        self.rotor_diameter = rotor_diameter  # диаметр ротора, м
-        self.tower_height = tower_height      # высота башни, м
+        self.wind_speed = wind_speed
+        self.rotor_diameter = rotor_diameter
+        self.tower_height = tower_height
 
     def generate(self, hours):
         swept_area = math.pi * (self.rotor_diameter / 2) ** 2
         v = self.wind_speed * (self.tower_height / 10) ** 0.14
         power_kw = 0.5 * 1.225 * swept_area * v ** 3 * 0.4 / 1000
-        return power_kw * hours * 0.35  # 0.35 — коэффициент использования
+        return power_kw * hours * 0.35
 
     def efficiency(self):
         return 40.0
@@ -51,9 +55,9 @@ class WindTurbine(EnergySource):
 
 class HydroPower(EnergySource):
     def __init__(self, head, flow, efficiency_pct):
-        self.head = head                      # напор воды, м
-        self.flow = flow                      # расход, куб.м/с
-        self.efficiency_pct = efficiency_pct  # КПД, %
+        self.head = head
+        self.flow = flow
+        self.efficiency_pct = efficiency_pct
 
     def generate(self, hours):
         power_kw = 9.81 * self.flow * self.head * self.efficiency_pct / 100
@@ -65,9 +69,9 @@ class HydroPower(EnergySource):
 
 class NuclearReactor(EnergySource):
     def __init__(self, power_mw, efficiency_pct, load_factor):
-        self.power_mw = power_mw              # мощность, МВт
-        self.efficiency_pct = efficiency_pct  # КПД, %
-        self.load_factor = load_factor        # коэффициент загрузки
+        self.power_mw = power_mw
+        self.efficiency_pct = efficiency_pct
+        self.load_factor = load_factor
 
     def generate(self, hours):
         return self.power_mw * 1000 * self.load_factor * hours
@@ -92,14 +96,14 @@ print('─' * 70)
 hours = 24
 for s in sources:
     print(f'{s.__class__.__name__:14s} | выработка за {hours} ч: '
-          f'{s.generate(hours):14,.1f} кВт·ч')
+          f'{s.generate(hours):14.1f} кВт·ч')
 print('─' * 70)
 
 total = sum(s.annual_output() for s in sources)
 max_s = max(sources, key=lambda s: s.annual_output())
 sorted_s = sorted(sources, key=lambda s: s.annual_output())
 
-print(f'Суммарная выработка за год: {total / 1000:,.1f} МВт·ч')
+print(f'Суммарная выработка за год: {total / 1000:.1f} МВт·ч')
 print(f'Наибольшая выработка: {max_s.describe()}')
 print('Отсортировано по годовой выработке:')
 for s in sorted_s:
